@@ -157,7 +157,9 @@ Subagent (general-purpose):
     ## Inputs
 
     **Task:** Task N: [task name]
-    **Task brief:** [BRIEF_FILE] — read this first; it is the complete task text
+    **Task brief:** [BRIEF_FILE] — read this first. It opens with the plan
+    header, whose Global Constraints bind you; the rest of the header is
+    background. Your task is the Task section after the line of dashes.
     **Context:** [Scene-setting, dependencies, and earlier interfaces]
     **Report file:** [REPORT_FILE]
 ```

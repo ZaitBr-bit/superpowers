@@ -19,10 +19,15 @@ if [ $# -lt 1 ] || [ $# -gt 2 ]; then
 fi
 
 plan=$1
-[ -f "$plan" ] || { echo "no such plan file: $plan" >&2; exit 2; }
 
 # Chamado via bash: extratores de pacote removem o bit de execução (#2040).
 repo=$("${BASH:-bash}" "$here/sdd-repo" --with-commit)
+
+# Plano apagado por uma tarefa: sdd-workspace o resolve pelo caminho original
+# ou falha, inclusive quando OUTFILE é informado (#2630).
+if [ ! -f "$plan" ]; then
+  "${BASH:-bash}" "$here/sdd-workspace" "$plan" >/dev/null
+fi
 
 if [ $# -eq 2 ]; then
   out=$2

@@ -113,7 +113,8 @@ digraph process {
 
 Confirm the current directory and branch with read-only git commands and
 stay there. Use superpowers:using-git-worktrees only when your human partner
-explicitly requested a new branch or worktree.
+explicitly requested a new branch or worktree. This includes main/master:
+the currently open branch is the development branch.
 
 Conversation memory does not survive compaction. An inline executor that
 loses its place re-implements tasks whose changes already sit in the working
@@ -126,8 +127,8 @@ The workspace and ledger are shared with superpowers:subagent-driven-development
 and the new one resumes from the same ledger.
 
 - Each plan owns a workspace: at skill start, run
-  `../subagent-driven-development/scripts/sdd-workspace PLAN_FILE` by its
-  absolute path, from the working tree you're executing in — it
+  `bash ../subagent-driven-development/scripts/sdd-workspace PLAN_FILE` by
+  its absolute path, from the working tree you're executing in — it
   prints the plan's git-ignored directory
   (`<repo-root>/.superpowers/sdd/<plan-basename>/`), home to every
   artifact for THIS plan: ledger, briefs, review packages. Another plan's
@@ -143,7 +144,8 @@ and the new one resumes from the same ledger.
 - Create the ledger with its identity as the first line:
   `# SDD ledger — plan: <plan file path>`.
 - `git clean -fdx` will destroy the workspace (it's git-ignored scratch);
-  if that happens, recover from `git status` and `git diff`.
+  if that happens, recover from `git status` and `git diff`. Rulings and
+  deferred minors are not in git: they are lost.
 
 Read the plan once, note its context and Global Constraints, and create a
 todo per task. If the plan names a Spec, read that too: the spec is the
@@ -173,7 +175,7 @@ file in the workspace and read its tail; read a brief, not the whole plan.
 
 ### 1. Take the task
 
-- Run this skill's `scripts/task-start PLAN_FILE N` by its absolute
+- Run this skill's `bash scripts/task-start PLAN_FILE N` by its absolute
   path, from the working tree you're executing in. It prints the brief
   path and BASE (the current HEAD) in one call. Read the brief for every
   task, including ones you remember from setup: what you remember is a
@@ -217,7 +219,8 @@ in this session — not inferred from the diff looking right:
 - Every validation the brief names ran in this task, and you read the
   output.
 - The final validation run for the task passed — `task-done` is that run,
-  and it writes the command and result into the ledger line.
+  and it writes the command, exit status, summary line, and log filename
+  into the ledger line.
 - Every `Expected:` line in the brief was compared against real output.
 - Every deviation from the brief has a `Ruling:` line in the ledger.
 
@@ -226,17 +229,24 @@ the claim. If any item is missing, the task is not complete: finish it.
 
 ### 4. Complete the task
 
-Run this skill's `scripts/task-done PLAN_FILE N BASE -- <validation command>`
+Run this skill's `bash scripts/task-done PLAN_FILE N BASE -- <validation command>`
 by its absolute path, from the working tree you're executing in, with the validation command the brief names for the whole task. It runs the
 command, keeps the full output in the workspace, prints the tail, and — only
 if it passes — appends the completion line to the ledger:
 
-`Task <N>: complete (validation: <command> → <result>)`
+`Task <N>: complete (validation: <command> → exit 0 — <last line> (log: task-<N>-tests.log))`
 
 The working tree holds the changes; the line records no commit range. A failing run records nothing; the task is not complete. When
 it records, mark the todo complete and take the next task.
 
 ## Final Review
+
+Before the review package, finish the plan's closing sections. The last
+task's brief ends at the first plan-level heading after it (`task-brief`
+names it), so nothing from there on is in any brief. Read those sections
+and run every check they name, comparing each `Expected:` line; fix any
+failure like a failing step before building the package. Plan-authoring
+notes (self-review, execution handoff) are not steps.
 
 Run `bash ../subagent-driven-development/scripts/review-package PLAN_FILE`
 by its absolute path, from the working tree you're executing in,
@@ -314,6 +324,7 @@ Use superpowers:finishing-a-development-branch.
 
 | Excuse | Reality |
 |--------|---------|
+| "The repo is on main, so I should branch first" | The currently open branch is the development branch. Create a branch only when your human partner explicitly asks. |
 | "I remember what Task N says" | You remember a summary. The brief has the exact values. Read it. |
 | "The change is small, skip the validation step" | The validation the plan names is the gate. Run it and read the output. |
 | "I'll run all validation at the end instead of per step" | Per-step runs are how you learn which step broke it. The end-of-task run is the contract, not a substitute. |

@@ -16,7 +16,6 @@ and the path; the findings live in the report.
 ## When to Request Review
 
 **Mandatory:**
-- After each medium- or high-risk task in subagent-driven development
 - After completing major feature
 - Before merge to main
 
@@ -28,6 +27,8 @@ whole-branch review.
 - When stuck (fresh perspective)
 - Before refactoring (baseline check)
 - After fixing complex bug
+
+**Executing a plan?** superpowers:subagent-driven-development reviews each medium- or high-risk task with its own task reviewer, and both it and superpowers:executing-plans end with one whole-branch review using [code-reviewer.md](code-reviewer.md). Follow their review steps; don't add a review of your own after each task.
 
 ## How to Request
 
@@ -75,13 +76,13 @@ JIRA_FILE=~/.claude/reviews/jira-CISS-180745.md
 ```
 
 Derive the changed-file list for the reviewer prompt from the diff itself — the
-result fills `{FILES_CHANGED}`:
+result fills `[FILES_CHANGED]`:
 
 ```bash
 grep '^diff --git' "$DIFF_FILE" | cut -d' ' -f3 | sed 's|^a/||' | sort -u
 ```
 
-Then dispatch as in step 2, setting `{PLAN_OR_REQUIREMENTS}` to `$JIRA_FILE` —
+Then dispatch as in step 2, setting `[PLAN_OR_REQUIREMENTS]` to `$JIRA_FILE` —
 a path, exactly as the template's "plan file path" usage intends.
 
 Failing to resolve the diff, or to gather the demand context when a Jira key was
@@ -102,7 +103,7 @@ REVIEW_REPORT_FILE="docs/superpowers/reviews/<YYYY-MM-DD>-<slug>.md"
 - `<slug>` — the Jira key plus a short kebab-case topic (`CISS-180745-validacao-titulo`),
   or the feature/branch name when there is no Jira key.
 - **One report per demand.** When a single diff covers several Jira issues,
-  dispatch one reviewer per issue with its own `{REVIEW_REPORT_FILE}`, so each report
+  dispatch one reviewer per issue with its own `[REVIEW_REPORT_FILE]`, so each report
   is judged against its own requirements.
 - Write the report in the language of the repository's requirements and code
   comments — for a Brazilian Portuguese codebase, the report is in PT-BR.
@@ -115,12 +116,12 @@ user explicitly asks.
 Dispatch a `general-purpose` subagent, filling the template at [code-reviewer.md](code-reviewer.md)
 
 **Placeholders:**
-- `{DESCRIPTION}` - Brief summary of what you built
-- `{PLAN_OR_REQUIREMENTS}` - What it should do (a plan file path, or the Jira context file from step 1b)
-- `{DIFF_FILE}` - Path to the git diff artifact
-- `{FILES_CHANGED}` - Comma-separated list of changed files
-- `{REVIEW_REPORT_FILE}` - Path from step 1c where the reviewer writes its findings
-- `{REVIEW_REPORT_LANGUAGE}` - Language the report must be written in
+- `[DESCRIPTION]` - Brief summary of what you built
+- `[PLAN_OR_REQUIREMENTS]` - What it should do (a plan file path, or the Jira context file from step 1b)
+- `[DIFF_FILE]` - Path to the git diff artifact
+- `[FILES_CHANGED]` - Comma-separated list of changed files
+- `[REVIEW_REPORT_FILE]` - Path from step 1c where the reviewer writes its findings
+- `[REVIEW_REPORT_LANGUAGE]` - Language the report must be written in
 
 **3. Report the path, not the findings:**
 
@@ -146,32 +147,6 @@ themselves. Never read the report into your own session to re-type it.
 - Fix Important issues before proceeding
 - Note Minor issues for later
 - Push back if reviewer is wrong (with reasoning)
-
-## Example
-
-```
-[Just completed Task 2: Add verification function]
-
-You: Let me request code review before proceeding.
-
-[Write git diff to DIFF_FILE, decide REVIEW_REPORT_FILE]
-
-[Dispatch code reviewer subagent]
-  DESCRIPTION: Added verifyIndex() and repairIndex() with 4 issue types
-  PLAN_OR_REQUIREMENTS: Task 2 from docs/superpowers/plans/deployment-plan.md
-  DIFF_FILE: [.superpowers/reviews/review-<sha>.diff]
-  REVIEW_REPORT_FILE: docs/superpowers/reviews/2026-08-19-verify-index.md
-
-[Subagent writes the report and returns]:
-  VERDICT: WITH FIXES — 0 Critical, 1 Important, 1 Minor
-  Report: docs/superpowers/reviews/2026-08-19-verify-index.md
-
-You: VERDICT WITH FIXES — nothing blocking. 1 Important, 1 Minor.
-     Report: docs/superpowers/reviews/2026-08-19-verify-index.md
-
-[Fix progress indicators]
-[Continue to Task 3]
-```
 
 ## Common Rationalizations
 

@@ -12,8 +12,8 @@ Read this immediately before declaring a new or modified skill ready.
 
 ## Structure and Discovery
 
-- [ ] Name uses letters, numbers, and hyphens
-- [ ] Frontmatter has `name` and trigger-only `description`
+- [ ] `name` uses only lowercase letters, digits, and hyphens (no leading, trailing, or doubled hyphens), matches the directory name, and is at most 64 chars
+- [ ] Frontmatter has `name` and trigger-only `description` (`description` max 1024 chars)
 - [ ] Description starts with “Use when...” and uses third person
 - [ ] Searchable symptoms, errors, tools, and synonyms appear early
 - [ ] Overview states the core principle

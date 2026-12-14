@@ -97,7 +97,8 @@ a ledger file, not only in todos.
 - The ledger, reports, and current working-tree diff are the recovery map.
   After compaction, trust those artifacts and `git status` over recollection.
 - `git clean -fdx` will destroy the workspace (it's git-ignored scratch);
-  never run it as part of this workflow.
+  never run it as part of this workflow. Rulings and deferred minors are
+  not in git: if it happens anyway, they are lost.
 
 Read the plan once, note its context and Global Constraints, and create a
 todo per task. If the plan names a Spec, read that too: the spec is the
@@ -152,7 +153,8 @@ stage or commit task changes.
 
 - **Task brief:** before dispatching an implementer, run this skill's
   `bash scripts/task-brief PLAN_FILE N` by its absolute path, from the
-  working tree you're executing in — it extracts the task's full text to a
+  working tree you're executing in — it writes the plan header (whose
+  Global Constraints bind every task) and the task's full text to a
   uniquely named file and prints the path. Compose the dispatch so the
   brief stays the single source of
   requirements. Your dispatch should contain: (1) one line on where this

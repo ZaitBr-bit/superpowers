@@ -1,6 +1,6 @@
 # Conduta para atualizar o fork com o upstream
 
-Registro do procedimento usado nas atualizações do fork para a v7.0.1 (commit `2b62ad9 Atualizando 7.0.1`) e a v7.0.2 (merge direto da tag). Serve de roteiro para as próximas atualizações.
+Registro do procedimento usado nas atualizações do fork para a v7.0.1 (commit `2b62ad9 Atualizando 7.0.1`), a v7.0.2 e a v7.1.0 (merge direto da tag). Serve de roteiro para as próximas atualizações.
 
 ## Contexto
 
@@ -79,6 +79,23 @@ Registro do procedimento usado nas atualizações do fork para a v7.0.1 (commit 
 - `systematic-debugging` perdeu `CREATION-LOG.md` e os `test-*.md` (movidos para `tests/systematic-debugging/pressure-scenarios/`).
 - Hooks/harnesses (Copilot, Pi, Hermes, OpenCode, Muse) entraram sem conflito.
 
+## Mudanças da 7.1.0 relevantes para o fork
+
+- 18 arquivos conflitaram; resolvidos sem subagentes.
+- **Branch guard removido:** o upstream manda o SDD e o executing-plans criarem branch quando estão na `main`/`master`. Contraria a política do fork: tirados "Never on main" e "Branch before your first edit" do `executing-plans`, o link no SDD e o arquivo `subagent-driven-development/references/branch-guard.md`.
+- `finishing-a-development-branch` e `using-git-worktrees` ficaram com a versão enxuta do fork. Entraram só as proteções que valem para pedidos explícitos: não apagar arquivos nunca commitados (sem resposta = manter), conferir `.superpowers/sdd` e `.superpowers/brainstorm` antes de remover worktree, levar itens adiados para o relatório e para a descrição do PR, conferir a base de worktree nativo contra o HEAD inicial e um worktree por repositório. `tests/claude-code/test-worktree-finishing-mechanics.sh` (testa os blocos de merge/limpeza automática) foi removido, com a entrada em `run-skill-tests.sh`.
+- `review-package` segue `[-C DIR] PLAN_FILE [OUTFILE]`. Do upstream entrou só o suporte a plano apagado (#2630): se o plano não existe, `sdd-workspace` o resolve ou falha, inclusive com OUTFILE. Os testes novos do upstream com BASE/HEAD foram adaptados; os de "tree/blob" e "corpo do commit" viraram um teste de que BASE/HEAD são recusados (exit 2).
+- `task-done`: o ledger agora traz status e log, `Task <N>: complete (validation: <cmd> → exit 0 — <última linha> (log: task-<N>-tests.log))`. Testes e `executing-plans/SKILL.md` acompanharam.
+- Os helpers passam a ser chamados com `bash` (`bash scripts/task-start`, `bash scripts/task-done`).
+- O upstream passou a executar as seções finais do plano (checks com `Expected:`) antes da revisão final; mantido nos dois executores.
+- `requesting-code-review`: saiu "after each task in SDD" e o exemplo; o parágrafo "Executing a plan?" diz "each medium- or high-risk task" (exigido por `test-references.mjs`). Placeholders passaram para `[X]`, como o `code-reviewer.md`.
+- Brainstorming: caminho curto (mostrar a mudança inteira e pedir o sim, sem design doc nem plano) mantido, com "run the lightest check" no lugar de "test-first". O commit do spec por caminho foi descartado (sem commit).
+- `implementer-prompt.md`: a nota sobre Global Constraints do cabeçalho do brief foi para a linha **Task brief** em Inputs.
+- `writing-plans`: arquivos só por caminho, sem intervalo de linhas; o header não recomenda executor.
+- `writing-skills`: regras de nome de skill foram para `deployment-checklist.md`.
+- `codex-tools.md`: aviso do Codex App sobre `git worktree add` entrou condicionado a worktree pedido.
+- Testes que não passam aqui por ambiente, também antes do merge: `tests/codex/test-package-codex-plugin.sh` (`python3` é o atalho da Microsoft Store) e `tests/writing-skills/test-render-graphs.sh` (sem Graphviz). Nos trechos novos do teste do Codex, `python3` virou `"$PYTHON"`.
+
 ## Pendências conhecidas
 
 - Push para o remoto `meu` não foi feito.
@@ -94,4 +111,4 @@ Registro do procedimento usado nas atualizações do fork para a v7.0.1 (commit 
 
 ## Próxima atualização
 
-Repetir o merge da tag direto (`git merge --no-commit --no-ff <tag>`). Em `review-package`, `task-done` e `task-start`, conferir se o upstream mudou a assinatura: o fork depende de `review-package PLAN_FILE` sem BASE/HEAD, e os testes do fork e `test-references.mjs` precisam acompanhar.
+Repetir o merge da tag direto (`git merge --no-commit --no-ff <tag>`). Em `review-package`, `task-done` e `task-start`, conferir se o upstream mudou a assinatura: o fork depende de `review-package PLAN_FILE` sem BASE/HEAD, e os testes do fork e `test-references.mjs` precisam acompanhar. Procurar também nas mudanças auto-mescladas instruções que criem branch, commitem ou limpem worktree sozinhas (`git diff <tag anterior> <tag> -- skills/ | grep -i 'commit\|switch\|worktree'`): na 7.1.0 o branch guard entrou por um arquivo novo, sem conflito. `skills/executing-plans/SKILL.md` está com 19.879 bytes, perto do limite de 20.000.

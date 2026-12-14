@@ -37,8 +37,11 @@ assert_not_contains() {
         echo "    Did not expect to find: $pattern"
         echo "    In file: $file"
         failures=$((failures + 1))
-    else
+    elif [[ $? -eq 1 ]]; then
         echo "  [PASS] $label"
+    else
+        echo "  [FAIL] Could not search $file"
+        failures=$((failures + 1))
     fi
 }
 

@@ -38,7 +38,10 @@ git status --short --branch
 git rev-parse --show-toplevel
 git branch --show-current
 git worktree list
+git rev-parse --verify HEAD
 ```
+
+Keep the printed HEAD as `<START_HEAD>` for the base check in Step 4.
 
 Preserve all existing changes. If the requested operation could conflict with
 dirty files or an existing path/branch, report that before proceeding.
@@ -49,13 +52,27 @@ Create or switch only what the user authorized. Worktree creation does not
 authorize commits, pushes, merges, or additional branches.
 
 When the harness provides a native worktree action such as `EnterWorktree` or
-`WorktreeCreate`, prefer it over a shell command. Otherwise use the standard
-git operation with the exact approved branch and path.
+`create_worktree`, prefer it over a shell command, passing `<START_HEAD>` if it
+accepts a base ref. Otherwise use the standard git operation with the exact
+approved branch and path (in Zsh, don't name the variable `path`: it is tied
+to `PATH`).
+
+Some tools move your session into the new worktree (`EnterWorktree`); others
+(`create_worktree`) return the path and leave you where you were. Run the
+checks below and any authorized work in the new path.
+
+If the plan spans several repositories and the user asked for worktrees, create
+one per repository with the same branch name.
 
 ## Step 4: Verify
 
 Report the resulting directory and current branch using read-only commands.
 Continue development there only if that was part of the explicit request.
+
+If the new worktree's `git rev-parse HEAD` differs from `<START_HEAD>`, the tool
+may have started from the remote default branch and left local commits behind.
+Report both commits and ask which to build on; do not merge or reset without
+that answer.
 
 ## Red Flags
 
